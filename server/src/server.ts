@@ -51,8 +51,8 @@ app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   });
 });
 
-// Start Server when not imported by tests
-if (process.env.NODE_ENV !== 'test') {
+// Start Server when not imported by tests or running serverless on Vercel
+if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   app.listen(PORT, () => {
     console.log(`\n===========================================`);
     console.log(`  AirAware AI Server running on port ${PORT}`);
