@@ -1,0 +1,13 @@
+{
+  "name": "airaware-ai",
+  "version": "1.0.0",
+  "description": "AirAware AI — Urban Air Quality & Personal Action Platform",
+  "private": true,
+  "scripts": {
+    "client": "npm run dev --prefix client",
+    "server": "npm run dev --prefix server",
+    "build:client": "npm run build --prefix client",
+    "build:server": "npm run build --prefix server",
+    "build": "npm run build:client && npm run build:server"
+  }
+}
