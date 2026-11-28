@@ -34,7 +34,7 @@ const COMPARISON_CITY_OPTIONS = [
 ];
 
 export const AirQualityPage: React.FC = () => {
-  const { airData, selectedCity, setSearchModalOpen, useCurrentLocation, isLoading } = useApp();
+  const { airData, selectedCity, setSearchModalOpen, fetchCurrentLocation, isLoading } = useApp();
 
   // City Comparison State
   const [compareCity1, setCompareCity1] = useState<string>(selectedCity || 'Delhi');
@@ -132,7 +132,7 @@ export const AirQualityPage: React.FC = () => {
               <span>Search Other City</span>
             </button>
             <button
-              onClick={() => useCurrentLocation()}
+              onClick={() => fetchCurrentLocation()}
               disabled={isLoading}
               className="flex items-center gap-2 py-2.5 px-4 rounded-xl bg-[#536C8A] hover:bg-[#435770] text-white text-xs sm:text-sm font-medium transition-all shadow-xs"
             >

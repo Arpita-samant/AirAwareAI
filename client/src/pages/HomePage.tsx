@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Sparkles,
@@ -45,6 +45,7 @@ export const HomePage: React.FC = () => {
           const insight = await api.getAISummary(airData);
           setAiInsight(insight);
         } catch (e) {
+          console.warn('AI summary fetch note:', e);
           setAiInsight(
             `Air quality in ${airData.city} is currently ${airData.category} (AQI ${airData.aqi}). Sensitive groups should monitor exertion and avoid heavy traffic corridors.`
           );
@@ -73,11 +74,13 @@ export const HomePage: React.FC = () => {
     if (ok) setChallengeCompleted(true);
   };
 
-  const todayDateString = new Date().toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'short',
-    day: 'numeric',
-  });
+  const todayDateString = useMemo(() => {
+    return new Date().toLocaleDateString('en-US', {
+      weekday: 'long',
+      month: 'short',
+      day: 'numeric',
+    });
+  }, []);
 
   return (
     <div className="space-y-6 sm:space-y-8 pb-16">

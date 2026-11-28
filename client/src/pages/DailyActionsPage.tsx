@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   Award,
   Flame,
@@ -15,7 +15,6 @@ import {
   Users,
   Check,
   Lightbulb,
-  TrendingUp,
   Calendar,
   Search,
   ChevronDown,
@@ -235,6 +234,42 @@ const getCategoryIcon = (category: string) => {
   }
 };
 
+const getInitialActionsState = (): StoredActionsData => {
+  const today = getLocalDateString(0);
+  const yesterday = getLocalDateString(-1);
+  try {
+    const raw = typeof window !== 'undefined' ? localStorage.getItem(LOCAL_STORAGE_KEY) : null;
+    if (raw) {
+      const parsed: StoredActionsData = JSON.parse(raw);
+      if (parsed.todayDate !== today) {
+        const isStreakActive = parsed.lastCompletedDate === yesterday || parsed.lastCompletedDate === today;
+        const currentStreak = isStreakActive ? (parsed.streak || 0) : 0;
+        const updated: StoredActionsData = {
+          todayDate: today,
+          todayCompletedTaskIds: [],
+          allCompletedTaskIds: parsed.allCompletedTaskIds || [],
+          totalPoints: parsed.totalPoints || 0,
+          streak: currentStreak,
+          lastCompletedDate: parsed.lastCompletedDate || '',
+        };
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updated));
+        return updated;
+      }
+      return parsed;
+    }
+  } catch (e) {
+    console.warn('LocalStorage read note:', e);
+  }
+  return {
+    todayDate: today,
+    todayCompletedTaskIds: [],
+    allCompletedTaskIds: [],
+    totalPoints: 0,
+    streak: 0,
+    lastCompletedDate: '',
+  };
+};
+
 export const DailyActionsPage: React.FC = () => {
   const { setActiveShareChallenge, completeChallenge, userProfile, airData, selectedCity } = useApp();
 
@@ -245,12 +280,22 @@ export const DailyActionsPage: React.FC = () => {
   const [dailyTasks, setDailyTasks] = useState<Challenge[]>([]);
   const [isLoadingTasks, setIsLoadingTasks] = useState<boolean>(true);
 
-  // User persistent progress state
-  const [totalPoints, setTotalPoints] = useState<number>(0);
-  const [streak, setStreak] = useState<number>(0);
-  const [lastCompletedDate, setLastCompletedDate] = useState<string>('');
-  const [todayCompletedIds, setTodayCompletedIds] = useState<string[]>([]);
-  const [allCompletedIds, setAllCompletedIds] = useState<string[]>([]);
+  // User persistent progress state initialized directly from storage
+  const [initialState] = useState<StoredActionsData>(getInitialActionsState);
+  const [totalPoints, setTotalPoints] = useState<number>(initialState.totalPoints);
+  const [streak, setStreak] = useState<number>(initialState.streak);
+  const [lastCompletedDate, setLastCompletedDate] = useState<string>(initialState.lastCompletedDate);
+  const [todayCompletedIds, setTodayCompletedIds] = useState<string[]>(initialState.todayCompletedTaskIds);
+  const [allCompletedIds, setAllCompletedIds] = useState<string[]>(initialState.allCompletedTaskIds);
+
+  // Sync if profile has previous completions
+  useEffect(() => {
+    if (userProfile && allCompletedIds.length === 0 && userProfile.completedChallenges.length > 0) {
+      setTotalPoints(userProfile.points || 0);
+      setStreak(userProfile.streak || 0);
+      setAllCompletedIds(userProfile.completedChallenges || []);
+    }
+  }, [userProfile, allCompletedIds.length]);
 
   // Explorer search & toggle state
   const [allHabits, setAllHabits] = useState<Challenge[]>([]);
@@ -258,70 +303,22 @@ export const DailyActionsPage: React.FC = () => {
   const [showAllHabits, setShowAllHabits] = useState<boolean>(false);
   const [expandedSteps, setExpandedSteps] = useState<Record<string, boolean>>({});
 
-  // 1. Initialize persistent state from localStorage on mount
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-      if (raw) {
-        const parsed: StoredActionsData = JSON.parse(raw);
-
-        // Check if date rolled over to a new day
-        if (parsed.todayDate !== todayStr) {
-          // New day rollover:
-          // Keep previous total points, all completed IDs, and earned badges
-          // Reset today's completed task list for the 3 new tasks
-          const isStreakActive = parsed.lastCompletedDate === yesterdayStr || parsed.lastCompletedDate === todayStr;
-          const currentStreak = isStreakActive ? parsed.streak : 0;
-
-          const updated: StoredActionsData = {
-            todayDate: todayStr,
-            todayCompletedTaskIds: [],
-            allCompletedTaskIds: parsed.allCompletedTaskIds || [],
-            totalPoints: parsed.totalPoints || 0,
-            streak: currentStreak,
-            lastCompletedDate: parsed.lastCompletedDate || '',
-          };
-
-          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updated));
-          setTotalPoints(updated.totalPoints);
-          setStreak(updated.streak);
-          setLastCompletedDate(updated.lastCompletedDate);
-          setTodayCompletedIds([]);
-          setAllCompletedIds(updated.allCompletedTaskIds);
-        } else {
-          // Same day: restore progress
-          setTotalPoints(parsed.totalPoints || 0);
-          setStreak(parsed.streak || 0);
-          setLastCompletedDate(parsed.lastCompletedDate || '');
-          setTodayCompletedIds(parsed.todayCompletedTaskIds || []);
-          setAllCompletedIds(parsed.allCompletedTaskIds || []);
-        }
-      } else {
-        // Initial setup
-        const initialPoints = userProfile?.points || 0;
-        const initialStreak = userProfile?.streak || 0;
-        const initialCompleted = userProfile?.completedChallenges || [];
-
-        const initialData: StoredActionsData = {
-          todayDate: todayStr,
-          todayCompletedTaskIds: [],
-          allCompletedTaskIds: initialCompleted,
-          totalPoints: initialPoints,
-          streak: initialStreak,
-          lastCompletedDate: userProfile?.lastActiveDate || '',
-        };
-
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(initialData));
-        setTotalPoints(initialPoints);
-        setStreak(initialStreak);
-        setLastCompletedDate(initialData.lastCompletedDate);
-        setTodayCompletedIds([]);
-        setAllCompletedIds(initialCompleted);
-      }
-    } catch (e) {
-      console.warn('Could not read from localStorage:', e);
+  // Helper to pick 3 distinct tasks deterministically from fallback pool based on day
+  const pickFallbackTasks = useCallback((dateString: string): Challenge[] => {
+    let hash = 0;
+    for (let i = 0; i < dateString.length; i++) {
+      hash = (hash * 31 + dateString.charCodeAt(i)) >>> 0;
     }
-  }, [todayStr, yesterdayStr]);
+    const len = FALLBACK_TASKS.length;
+    const i1 = hash % len;
+    const i2 = (hash + 2) % len;
+    const i3 = (hash + 4) % len;
+    return [
+      FALLBACK_TASKS[i1],
+      FALLBACK_TASKS[i2],
+      FALLBACK_TASKS[i3],
+    ];
+  }, []);
 
   // 2. Fetch the 3 clean-air tasks for today from backend (with deterministic daily fallback)
   useEffect(() => {
@@ -348,24 +345,7 @@ export const DailyActionsPage: React.FC = () => {
     }
 
     fetchTasks();
-  }, [todayStr]);
-
-  // Helper to pick 3 distinct tasks deterministically from fallback pool based on day
-  const pickFallbackTasks = (dateString: string): Challenge[] => {
-    let hash = 0;
-    for (let i = 0; i < dateString.length; i++) {
-      hash = (hash * 31 + dateString.charCodeAt(i)) >>> 0;
-    }
-    const len = FALLBACK_TASKS.length;
-    const i1 = hash % len;
-    const i2 = (hash + 2) % len;
-    const i3 = (hash + 4) % len;
-    return [
-      FALLBACK_TASKS[i1],
-      FALLBACK_TASKS[i2],
-      FALLBACK_TASKS[i3],
-    ];
-  };
+  }, [todayStr, pickFallbackTasks]);
 
   // 3. Mark task as completed (single-award, streak track, persistent)
   const handleCompleteTask = async (task: Challenge) => {
@@ -446,11 +426,13 @@ export const DailyActionsPage: React.FC = () => {
   const progressPercent = Math.min(100, Math.round((totalPoints / nextTarget) * 100));
 
   // Today formatted friendly display
-  const friendlyDate = new Date().toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'short',
-    day: 'numeric',
-  });
+  const friendlyDate = useMemo(() => {
+    return new Date().toLocaleDateString('en-US', {
+      weekday: 'long',
+      month: 'short',
+      day: 'numeric',
+    });
+  }, []);
 
   return (
     <div className="space-y-8 pb-16 max-w-6xl mx-auto">

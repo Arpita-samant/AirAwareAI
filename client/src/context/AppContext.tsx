@@ -16,6 +16,7 @@ interface AppContextType {
   setChatDrawerOpen: (open: boolean) => void;
   setActiveShareChallenge: (challenge: Challenge | null) => void;
   selectCity: (city: string, lat?: number, lon?: number, country?: string, admin1?: string) => Promise<void>;
+  fetchCurrentLocation: () => Promise<void>;
   useCurrentLocation: () => Promise<void>;
   completeChallenge: (challengeId: string, points?: number) => Promise<boolean>;
   refreshProfile: () => Promise<void>;
@@ -83,7 +84,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
-  const useCurrentLocation = async (): Promise<void> => {
+  const fetchCurrentLocation = async (): Promise<void> => {
     if (!navigator.geolocation) {
       setError('Geolocation is not supported by your browser.');
       return;
@@ -97,6 +98,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           try {
             await selectCity('My Location', latitude, longitude);
           } catch (err) {
+            console.warn('Geolocation selectCity error:', err);
             setError('Failed to load air quality for current location.');
           } finally {
             setIsLoading(false);
@@ -117,6 +119,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   };
 
+  const useCurrentLocation = fetchCurrentLocation;
+
   const completeChallenge = async (challengeId: string, points?: number): Promise<boolean> => {
     try {
       const res = await api.completeChallenge(challengeId, points);
@@ -130,7 +134,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           origin: { y: 0.7 },
           colors: ['#65BFA7', '#536C8A', '#C7B5D9', '#A8B9D0'],
         });
-      } catch (e) {
+      } catch {
         // ignore if canvas not supported
       }
 
@@ -165,6 +169,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setChatDrawerOpen,
         setActiveShareChallenge,
         selectCity,
+        fetchCurrentLocation,
         useCurrentLocation,
         completeChallenge,
         refreshProfile,

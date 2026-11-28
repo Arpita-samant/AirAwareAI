@@ -28,12 +28,12 @@ const SUGGESTED_QUESTIONS = [
 
 export const AIChatPage: React.FC = () => {
   const { airData, selectedCity } = useApp();
-  const [messages, setMessages] = useState<Message[]>([
+  const [messages, setMessages] = useState<Message[]>(() => [
     {
       id: 'welcome',
       role: 'assistant',
       content: `Welcome to **AirAware Assistant**! 🌸\n\nI have real-time atmospheric data loaded for **${selectedCity}**:\n- **AQI:** ${airData?.aqi || 'N/A'} (${airData?.category || 'Monitoring'})\n- **Main Pollutant:** ${airData?.mainPollutant || 'PM2.5'} (${airData?.pollutants.pm25 || 'N/A'} µg/m³)\n- **Weather:** ${airData?.weather.temperature || 24}°C, ${airData?.weather.weatherDescription || 'Fair'}\n\nAsk me anything about daily precautions, workout safety, scientific breakdowns of pollutants, or indoor air filtration.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      timestamp: 'Just now',
     },
   ]);
   const [input, setInput] = useState('');
@@ -72,7 +72,7 @@ export const AIChatPage: React.FC = () => {
         id: `ai-${Date.now()}`,
         role: 'assistant',
         content: res.response,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        timestamp: 'Just now',
       };
 
       setMessages((prev) => [...prev, aiMsg]);
@@ -80,12 +80,13 @@ export const AIChatPage: React.FC = () => {
         setSuggestedPrompts(res.suggestedFollowUps);
       }
     } catch (err) {
+      console.warn('AI chat error:', err);
       const errorMsg: Message = {
         id: `err-${Date.now()}`,
         role: 'assistant',
         content:
           "I'm experiencing temporary network latency. While I reconnect, please check your city's current AQI card on the dashboard for immediate safety recommendations.",
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        timestamp: 'Just now',
       };
       setMessages((prev) => [...prev, errorMsg]);
     } finally {
@@ -99,7 +100,7 @@ export const AIChatPage: React.FC = () => {
         id: 'reset',
         role: 'assistant',
         content: `Conversation reset. How can I assist you with air quality and personal protection in **${selectedCity}**?`,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        timestamp: 'Just now',
       },
     ]);
     setSuggestedPrompts(SUGGESTED_QUESTIONS);

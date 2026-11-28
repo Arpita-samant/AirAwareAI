@@ -16,10 +16,22 @@ const POPULAR_CITIES = [
 ];
 
 export const CitySearchModal: React.FC = () => {
-  const { searchModalOpen, setSearchModalOpen, selectCity, useCurrentLocation, isLoading } = useApp();
+  const { searchModalOpen, setSearchModalOpen, selectCity, fetchCurrentLocation, isLoading } = useApp();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<GeocodedCity[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+
+  // Close on Escape key press
+  useEffect(() => {
+    if (!searchModalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSearchModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [searchModalOpen, setSearchModalOpen]);
 
   useEffect(() => {
     if (!query || query.trim().length < 2) {
@@ -53,11 +65,17 @@ export const CitySearchModal: React.FC = () => {
 
   const handleCurrentLoc = async () => {
     setSearchModalOpen(false);
-    await useCurrentLocation();
+    await fetchCurrentLocation();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center sm:items-start justify-center pt-4 sm:pt-16 px-3 sm:px-4 bg-black/40 backdrop-blur-2xs animate-in fade-in duration-150">
+    <div 
+      className="fixed inset-0 z-50 flex items-center sm:items-start justify-center pt-4 sm:pt-16 px-3 sm:px-4 bg-black/40 backdrop-blur-2xs animate-in fade-in duration-150"
+      onClick={() => setSearchModalOpen(false)}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search city or location"
+    >
       <div 
         className="w-full max-w-lg bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-[#E4E5E9] overflow-hidden max-h-[92vh] flex flex-col transform transition-all"
         onClick={(e) => e.stopPropagation()}
@@ -70,7 +88,8 @@ export const CitySearchModal: React.FC = () => {
           </div>
           <button
             onClick={() => setSearchModalOpen(false)}
-            className="p-1.5 text-[#6F7782] hover:text-[#17191C] rounded-lg hover:bg-[#F9F9FB] transition-colors"
+            aria-label="Close search modal"
+            className="p-1.5 text-[#6F7782] hover:text-[#17191C] rounded-lg hover:bg-[#F9F9FB] transition-colors focus-visible:ring-2 focus-visible:ring-[#536C8A]"
           >
             <X className="w-5 h-5" />
           </button>

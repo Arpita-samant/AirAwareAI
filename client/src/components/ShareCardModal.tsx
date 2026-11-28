@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
 import { X, Copy, Download, Share2, Check, Award, Sparkles } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
@@ -7,14 +7,29 @@ export const ShareCardModal: React.FC = () => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
 
+  // Close on Escape key press
+  useEffect(() => {
+    if (!activeShareChallenge) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveShareChallenge(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeShareChallenge, setActiveShareChallenge]);
+
+  const todayStr = useMemo(() => {
+    return new Date().toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  }, []);
+
   if (!activeShareChallenge) return null;
 
   const challenge = activeShareChallenge;
-  const todayStr = new Date().toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
 
   const shareText = `🌸 I completed today's clean-air action with AirAware!\n\nAction: "${challenge.title}" (+${challenge.points} pts)\n\n"Small individual actions add up to cleaner urban air. Join me in tracking and improving air quality today!"\n\n#AirAware #CleanAir #UrbanSustainability`;
 
@@ -37,7 +52,7 @@ export const ShareCardModal: React.FC = () => {
           url: window.location.origin,
         });
       } catch (err) {
-        // User canceled or failed
+        console.warn('Native share canceled or failed:', err);
       }
     } else {
       handleCopyText();
@@ -111,7 +126,13 @@ export const ShareCardModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-2xs animate-in fade-in duration-150">
+    <div 
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-2xs animate-in fade-in duration-150"
+      onClick={() => setActiveShareChallenge(null)}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Share clean-air action card"
+    >
       <div
         className="w-full max-w-md bg-white rounded-2xl sm:rounded-3xl shadow-xl overflow-hidden border border-[#E4E5E9] max-h-[92vh] flex flex-col transform transition-all"
         onClick={(e) => e.stopPropagation()}
@@ -124,7 +145,8 @@ export const ShareCardModal: React.FC = () => {
           </div>
           <button
             onClick={() => setActiveShareChallenge(null)}
-            className="p-1.5 text-[#6F7782] hover:text-[#17191C] rounded-lg hover:bg-[#F9F9FB]"
+            aria-label="Close share dialog"
+            className="p-1.5 text-[#6F7782] hover:text-[#17191C] rounded-lg hover:bg-[#F9F9FB] focus-visible:ring-2 focus-visible:ring-[#536C8A]"
           >
             <X className="w-5 h-5" />
           </button>

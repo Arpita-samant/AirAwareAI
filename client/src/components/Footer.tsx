@@ -2,6 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldAlert, Heart } from 'lucide-react';
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 export const Footer: React.FC = () => {
   return (
     <footer className="bg-white border-t border-[#E4E5E9] mt-20">
@@ -73,7 +75,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="border-t border-[#E4E5E9] mt-8 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-[#6F7782] gap-4">
-          <div>© {new Date().getFullYear()} AirAware. Built with nature-inspired AI design.</div>
+          <div>© {CURRENT_YEAR} AirAware. Built with nature-inspired AI design.</div>
           <div className="flex items-center gap-1 text-[#6F7782]">
             <span>Breathing better together</span>
             <Heart className="w-3.5 h-3.5 text-[#C7B5D9] fill-[#C7B5D9]" />

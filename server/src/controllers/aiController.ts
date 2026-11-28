@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { geminiService } from '../services/geminiService.js';
+import { geminiService, ChatMessage } from '../services/geminiService.js';
 import { airQualityService } from '../services/airQualityService.js';
 
 export async function getAISummary(req: Request, res: Response) {
@@ -49,12 +49,22 @@ export async function chatAssistant(req: Request, res: Response) {
       return res.status(400).json({ success: false, error: 'Messages array is required' });
     }
 
-    let data = airData;
-    if (!data && city) {
-      data = await airQualityService.getAirQuality(city);
+    // Security validation: cap history length and message size to prevent payload exhaustion
+    if (messages.length > 30) {
+      return res.status(400).json({ success: false, error: 'Conversation history exceeds maximum permitted size' });
     }
 
-    const chatResponse = await geminiService.chatWithAssistant(messages, data);
+    const sanitizedMessages: ChatMessage[] = messages.map(m => ({
+      role: m.role === 'assistant' ? 'assistant' : m.role === 'system' ? 'system' : 'user',
+      content: typeof m.content === 'string' ? m.content.slice(0, 2500) : '',
+    }));
+
+    let data = airData;
+    if (!data && city && typeof city === 'string' && city.length <= 100) {
+      data = await airQualityService.getAirQuality(city.trim());
+    }
+
+    const chatResponse = await geminiService.chatWithAssistant(sanitizedMessages, data);
     res.json({
       success: true,
       response: chatResponse.response,

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, Send, Trash2, Bot, User, MapPin, Loader2 } from 'lucide-react';
+import { X, Send, Trash2, User, MapPin, Loader2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { api } from '../services/api';
 import { AQIBadge } from './AQIBadge';
@@ -21,18 +21,30 @@ const DEFAULT_SUGGESTED_PROMPTS = [
 
 export const ChatDrawer: React.FC = () => {
   const { chatDrawerOpen, setChatDrawerOpen, airData, selectedCity } = useApp();
-  const [messages, setMessages] = useState<Message[]>([
+  const [messages, setMessages] = useState<Message[]>(() => [
     {
       id: 'welcome',
       role: 'assistant',
       content: `Hello! I am **AirAware Assistant**, your environmental & personal action AI.\n\nI have the latest air quality data for **${selectedCity}**. Ask me about outdoor workout timing, indoor protection, mask recommendations, or what causes today’s pollution.`,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      timestamp: 'Just now',
     },
   ]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [suggestedPrompts, setSuggestedPrompts] = useState<string[]>(DEFAULT_SUGGESTED_PROMPTS);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Close on Escape key press
+  useEffect(() => {
+    if (!chatDrawerOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setChatDrawerOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [chatDrawerOpen, setChatDrawerOpen]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -79,12 +91,13 @@ export const ChatDrawer: React.FC = () => {
         setSuggestedPrompts(res.suggestedFollowUps);
       }
     } catch (err) {
+      console.warn('Chat assistant request failed:', err);
       const errorMsg: Message = {
         id: `err-${Date.now()}`,
         role: 'assistant',
         content:
           "I'm temporarily having trouble connecting to the AI service. In the meantime, remember to check current AQI before strenuous outdoor workouts and wear an N95 mask if air is Poor or Severe.",
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        timestamp: 'Just now',
       };
       setMessages((prev) => [...prev, errorMsg]);
     } finally {
@@ -98,7 +111,7 @@ export const ChatDrawer: React.FC = () => {
         id: 'reset',
         role: 'assistant',
         content: `Chat cleared. Ask me anything about air quality in **${selectedCity}**!`,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        timestamp: 'Just now',
       },
     ]);
     setSuggestedPrompts(DEFAULT_SUGGESTED_PROMPTS);
@@ -107,7 +120,13 @@ export const ChatDrawer: React.FC = () => {
   if (!chatDrawerOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-2xs animate-in fade-in duration-200">
+    <div 
+      className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-2xs animate-in fade-in duration-200"
+      onClick={() => setChatDrawerOpen(false)}
+      role="dialog"
+      aria-modal="true"
+      aria-label="AI Assistant Chat Drawer"
+    >
       <div
         className="w-full sm:w-[460px] h-full bg-white shadow-2xl flex flex-col border-l border-[#E4E5E9] animate-in slide-in-from-right duration-200"
         onClick={(e) => e.stopPropagation()}
@@ -115,7 +134,7 @@ export const ChatDrawer: React.FC = () => {
         {/* Header with flower logo */}
         <div className="p-4 sm:p-5 border-b border-[#E4E5E9] bg-white flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <img src="/logo.png" alt="AirAware" className="w-8 h-8 object-contain" />
+            <img src="/logo.png" alt="AirAware Flower" className="w-8 h-8 object-contain" />
             <div>
               <div className="font-semibold text-sm text-[#17191C] flex items-center gap-1.5">
                 <span>AirAware Assistant</span>
@@ -138,14 +157,16 @@ export const ChatDrawer: React.FC = () => {
           <div className="flex items-center gap-1">
             <button
               onClick={handleClear}
+              aria-label="Clear conversation"
               title="Clear conversation"
-              className="p-1.5 text-[#6F7782] hover:text-[#17191C] rounded-lg hover:bg-[#F9F9FB] transition-colors"
+              className="p-1.5 text-[#6F7782] hover:text-[#17191C] rounded-lg hover:bg-[#F9F9FB] transition-colors focus-visible:ring-2 focus-visible:ring-[#536C8A]"
             >
               <Trash2 className="w-4 h-4" />
             </button>
             <button
               onClick={() => setChatDrawerOpen(false)}
-              className="p-1.5 text-[#6F7782] hover:text-[#17191C] rounded-lg hover:bg-[#F9F9FB] transition-colors"
+              aria-label="Close chat drawer"
+              className="p-1.5 text-[#6F7782] hover:text-[#17191C] rounded-lg hover:bg-[#F9F9FB] transition-colors focus-visible:ring-2 focus-visible:ring-[#536C8A]"
             >
               <X className="w-5 h-5" />
             </button>

@@ -61,12 +61,15 @@ export async function getAllChallenges(req: Request, res: Response) {
 export async function completeChallenge(req: Request, res: Response) {
   try {
     const { challengeId, points } = req.body;
-    if (!challengeId) {
-      return res.status(400).json({ success: false, error: 'Challenge ID required' });
+    if (!challengeId || typeof challengeId !== 'string' || challengeId.length > 60) {
+      return res.status(400).json({ success: false, error: 'Valid Challenge ID required' });
     }
 
     const challenge = challengeService.getAllChallenges().find(c => c.id === challengeId);
-    const pointsAwarded = points || challenge?.points || 15;
+    let pointsAwarded = challenge?.points || 15;
+    if (typeof points === 'number' && points > 0 && points <= 100) {
+      pointsAwarded = points;
+    }
 
     const result = await storageService.completeChallenge('guest', challengeId, pointsAwarded);
     const badges = challengeService.calculateBadges(

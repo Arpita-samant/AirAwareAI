@@ -10,6 +10,20 @@ interface CacheEntry {
 
 const cache = new Map<string, CacheEntry>();
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const MAX_CACHE_ENTRIES = 200;
+
+function pruneCache() {
+  const now = Date.now();
+  for (const [key, entry] of cache.entries()) {
+    if (entry.expiresAt <= now) {
+      cache.delete(key);
+    }
+  }
+  if (cache.size > MAX_CACHE_ENTRIES) {
+    const keysToDelete = Array.from(cache.keys()).slice(0, 50);
+    for (const k of keysToDelete) cache.delete(k);
+  }
+}
 
 export interface GeocodedCity {
   id: number;
@@ -255,6 +269,7 @@ export class AirQualityService {
         dataSource: sourceName,
       };
 
+      pruneCache();
       cache.set(cacheKey, { data: result, expiresAt: Date.now() + CACHE_TTL_MS });
       return result;
     } catch (error) {

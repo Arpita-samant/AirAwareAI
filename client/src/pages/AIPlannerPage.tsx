@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Sparkles,
   Sun,
@@ -40,22 +40,7 @@ export const AIPlannerPage: React.FC = () => {
   const [plan, setPlan] = useState<AIPlanOutput | null>(null);
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
 
-  // Generate initial plan when airData is ready
-  useEffect(() => {
-    if (airData && !plan) {
-      handleGeneratePlan();
-    }
-  }, [airData]);
-
-  const toggleActivity = (activity: string) => {
-    if (selectedActivities.includes(activity)) {
-      setSelectedActivities(selectedActivities.filter((a) => a !== activity));
-    } else {
-      setSelectedActivities([...selectedActivities, activity]);
-    }
-  };
-
-  const handleGeneratePlan = async () => {
+  const handleGeneratePlan = useCallback(async () => {
     if (!airData) return;
     setIsGenerating(true);
     try {
@@ -71,6 +56,21 @@ export const AIPlannerPage: React.FC = () => {
       console.warn('Planner error:', err);
     } finally {
       setIsGenerating(false);
+    }
+  }, [airData, selectedActivities, ageGroup, commuteType, outdoorHours, sensitivity]);
+
+  // Generate initial plan when airData is ready
+  useEffect(() => {
+    if (airData && !plan) {
+      handleGeneratePlan();
+    }
+  }, [airData, plan, handleGeneratePlan]);
+
+  const toggleActivity = (activity: string) => {
+    if (selectedActivities.includes(activity)) {
+      setSelectedActivities(selectedActivities.filter((a) => a !== activity));
+    } else {
+      setSelectedActivities([...selectedActivities, activity]);
     }
   };
 
