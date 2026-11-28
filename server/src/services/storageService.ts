@@ -19,11 +19,11 @@ const DEFAULT_GUEST_PROFILE: UserProfile = {
   outdoorHours: 2,
   preference: 'balanced',
   sensitivity: 'none',
-  points: 45,
-  streak: 2,
-  lastActiveDate: new Date().toISOString().split('T')[0],
-  completedChallenges: ['ch-01', 'ch-03'],
-  badges: ['badge-first-step'],
+  points: 0,
+  streak: 0,
+  lastActiveDate: '',
+  completedChallenges: [],
+  badges: [],
 };
 
 userStore.set('guest', { ...DEFAULT_GUEST_PROFILE });
@@ -52,7 +52,16 @@ export class StorageService {
 
   async getProfile(userId: string = 'guest'): Promise<UserProfile> {
     const existing = userStore.get(userId);
-    if (existing) return existing;
+    const today = new Date().toISOString().split('T')[0];
+    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+    if (existing) {
+      // If user missed a day and has not completed a task today, reset streak to 0
+      if (existing.lastActiveDate && existing.lastActiveDate !== today && existing.lastActiveDate !== yesterday) {
+        existing.streak = 0;
+      }
+      return existing;
+    }
 
     const fresh = { ...DEFAULT_GUEST_PROFILE, id: userId };
     userStore.set(userId, fresh);
@@ -89,7 +98,9 @@ export class StorageService {
 
     if (lastActive === yesterday) {
       newStreak += 1;
-    } else if (lastActive !== today) {
+    } else if (lastActive === today) {
+      newStreak = Math.max(1, profile.streak);
+    } else {
       newStreak = 1;
     }
 

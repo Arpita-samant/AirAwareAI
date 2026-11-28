@@ -86,6 +86,13 @@ export const api = {
   },
 
   // Challenges & Gamification
+  async getTodayTasks(): Promise<Challenge[]> {
+    const res = await fetch(`${API_BASE}/challenges/today-tasks`);
+    if (!res.ok) throw new Error('Failed to fetch today tasks');
+    const json = await res.json();
+    return json.data;
+  },
+
   async getTodayChallenge(): Promise<Challenge> {
     const res = await fetch(`${API_BASE}/challenges/today`);
     if (!res.ok) throw new Error('Failed to fetch today challenge');

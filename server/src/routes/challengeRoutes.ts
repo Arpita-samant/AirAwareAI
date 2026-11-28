@@ -4,10 +4,12 @@ import {
   getAllChallenges,
   getChallengeProgress,
   getTodayChallenge,
+  getTodayTasks,
 } from '../controllers/challengeController.js';
 
 const router = Router();
 
+router.get('/today-tasks', getTodayTasks);
 router.get('/today', getTodayChallenge);
 router.get('/', getAllChallenges);
 router.post('/complete', completeChallenge);

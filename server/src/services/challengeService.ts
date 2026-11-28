@@ -485,17 +485,39 @@ export const ALL_CHALLENGES: Challenge[] = [
 
 export class ChallengeService {
   /**
-   * Get challenge for today based on calendar day
+   * Get 3 distinct clean-air tasks for today, changing daily based on calendar day
    */
-  getTodayChallenge(): Challenge {
+  getTodayTasks(): Challenge[] {
     const today = new Date();
-    // Deterministic daily rotation using day of the year
     const startOfYear = new Date(today.getFullYear(), 0, 0);
     const diff = today.getTime() - startOfYear.getTime();
     const oneDay = 1000 * 60 * 60 * 24;
     const dayOfYear = Math.floor(diff / oneDay);
-    const index = dayOfYear % ALL_CHALLENGES.length;
-    return ALL_CHALLENGES[index];
+    const total = ALL_CHALLENGES.length;
+
+    // Pick 3 diverse challenges using deterministic daily strides
+    const idx1 = (dayOfYear * 3) % total;
+    let idx2 = (dayOfYear * 3 + 7) % total;
+    while (idx2 === idx1) {
+      idx2 = (idx2 + 1) % total;
+    }
+    let idx3 = (dayOfYear * 3 + 14) % total;
+    while (idx3 === idx1 || idx3 === idx2) {
+      idx3 = (idx3 + 1) % total;
+    }
+
+    return [
+      ALL_CHALLENGES[idx1],
+      ALL_CHALLENGES[idx2],
+      ALL_CHALLENGES[idx3],
+    ];
+  }
+
+  /**
+   * Get challenge for today based on calendar day (returns primary daily task)
+   */
+  getTodayChallenge(): Challenge {
+    return this.getTodayTasks()[0];
   }
 
   /**
@@ -553,6 +575,13 @@ export class ChallengeService {
         description: 'Earned 250+ points through dedicated urban actions.',
         icon: '👑',
         unlocked: points >= 250,
+      },
+      {
+        id: 'badge-champion',
+        name: 'Eco Master',
+        description: 'Reached 500 clean-air impact points.',
+        icon: '🏆',
+        unlocked: points >= 500,
       },
     ];
   }

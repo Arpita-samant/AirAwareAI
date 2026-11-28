@@ -2,6 +2,25 @@ import { Request, Response } from 'express';
 import { challengeService } from '../services/challengeService.js';
 import { storageService } from '../services/storageService.js';
 
+export async function getTodayTasks(req: Request, res: Response) {
+  try {
+    const tasks = challengeService.getTodayTasks();
+    const profile = await storageService.getProfile('guest');
+    const mapped = tasks.map(t => ({
+      ...t,
+      isCompleted: profile.completedChallenges.includes(t.id),
+    }));
+
+    res.json({
+      success: true,
+      data: mapped,
+    });
+  } catch (error) {
+    console.error('Error in getTodayTasks:', error);
+    res.status(500).json({ success: false, error: 'Failed to fetch today tasks' });
+  }
+}
+
 export async function getTodayChallenge(req: Request, res: Response) {
   try {
     const challenge = challengeService.getTodayChallenge();

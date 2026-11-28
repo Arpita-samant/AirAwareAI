@@ -251,24 +251,6 @@ export const AIPlannerPage: React.FC = () => {
         </div>
       ) : plan ? (
         <section className="space-y-6 animate-in fade-in duration-300">
-          {/* Overview & Overall Recommendation Banner */}
-          <div className="bg-white border border-[#E4E5E9] rounded-3xl p-6 sm:p-8 shadow-xs space-y-2 relative overflow-hidden">
-            <div className="absolute right-0 top-0 w-48 h-48 rounded-full bg-[#C7B5D9]/15 blur-2xl pointer-events-none" />
-
-            <div className="flex items-center justify-between text-xs font-medium text-[#536C8A]">
-              <span className="uppercase tracking-wider">AI Daily Routine Overview</span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#C7B5D9]/20 border border-[#C7B5D9]/40">
-                {plan.isAiGenerated ? '✦ Gemini Enhanced' : '✦ Environmental Rule Base'}
-              </span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-normal text-[#17191C] leading-snug">
-              {plan.overallRecommendation}
-            </h2>
-            <p className="text-xs sm:text-sm text-[#6F7782] leading-relaxed max-w-3xl font-normal">
-              {plan.summary}
-            </p>
-          </div>
-
           {/* Morning / Afternoon / Evening Timeline Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Morning */}
