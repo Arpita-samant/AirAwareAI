@@ -100,6 +100,79 @@ export interface UserProfile {
   badges: string[];
 }
 
+export interface BadgeProgress {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  unlocked: boolean;
+  progress: number;
+}
+
+export interface ChallengeProgressData {
+  points: number;
+  streak: number;
+  completedChallenges: string[];
+  badges: string[];
+  badgeProgress: BadgeProgress[];
+}
+
+export interface UserProfilePlanInput {
+  activities?: string[];
+  ageGroup?: string;
+  commuteType?: string;
+  outdoorHours?: number;
+  sensitivity?: string;
+  notes?: string;
+}
+
+export interface OpenMeteoGeocodingItem {
+  id: number;
+  name: string;
+  latitude: number;
+  longitude: number;
+  country?: string;
+  admin1?: string;
+}
+
+export interface WAQIApiResponseData {
+  aqi?: number;
+  iaqi?: {
+    pm25?: { v: number };
+    pm10?: { v: number };
+    no2?: { v: number };
+    so2?: { v: number };
+    co?: { v: number };
+    o3?: { v: number };
+  };
+  city?: {
+    name?: string;
+    geo?: [number, number];
+  };
+  attributions?: Array<{
+    url?: string;
+    name?: string;
+  }>;
+  time?: {
+    s?: string;
+    tz?: string;
+    v?: number;
+    iso?: string;
+  };
+}
+
+export interface WeatherApiResponseData {
+  current?: {
+    temp_c?: number;
+    humidity?: number;
+    wind_kph?: number;
+    condition?: {
+      text?: string;
+      code?: number;
+    };
+  };
+}
+
 export interface AIPlanOutput {
   summary: string;
   overallRecommendation: string;

@@ -61,7 +61,14 @@ export const PollutantCard: React.FC<Props> = ({
       </div>
 
       {/* Progress Bar */}
-      <div className="w-full bg-[#F9F9FB] border border-[#E4E5E9]/60 rounded-full h-1.5 overflow-hidden my-3">
+      <div 
+        role="progressbar"
+        aria-label={`${name} concentration relative to standard safety limit`}
+        aria-valuenow={value}
+        aria-valuemin={0}
+        aria-valuemax={Math.round(safeLimit * 2.5)}
+        className="w-full bg-[#F9F9FB] border border-[#E4E5E9]/60 rounded-full h-1.5 overflow-hidden my-3"
+      >
         <div
           className={`h-full rounded-full transition-all duration-500 ${statusColor}`}
           style={{ width: `${percent}%` }}

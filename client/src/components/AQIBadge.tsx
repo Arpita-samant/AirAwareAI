@@ -60,9 +60,11 @@ export const AQIBadge: React.FC<Props> = ({ aqi, category, size = 'md', showCate
 
   return (
     <span
+      role="status"
+      aria-label={`Air Quality Index: ${aqi}, Category: ${category}`}
       className={`inline-flex items-center gap-1.5 rounded-full border ${getColors()} ${getSizeClasses()}`}
     >
-      <span className={`w-1.5 h-1.5 rounded-full ${getDotColor()}`} />
+      <span className={`w-1.5 h-1.5 rounded-full ${getDotColor()}`} aria-hidden="true" />
       <span className="font-semibold">{aqi}</span>
       {showCategory && <span className="opacity-90">{category}</span>}
     </span>

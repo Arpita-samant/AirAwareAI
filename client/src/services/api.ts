@@ -1,4 +1,13 @@
-import { AirQualityData, AIPlanOutput, Challenge, GeocodedCity, UserProfile } from '../types';
+import { 
+  AirQualityData, 
+  AIPlanOutput, 
+  BadgeProgress, 
+  Challenge, 
+  ChallengeProgressData, 
+  GeocodedCity, 
+  UserProfile, 
+  UserProfilePlanInput 
+} from '../types';
 
 const API_BASE = '/api';
 
@@ -57,7 +66,7 @@ export const api = {
     return json.summary;
   },
 
-  async getDailyPlan(airData: AirQualityData, userProfile: any): Promise<AIPlanOutput> {
+  async getDailyPlan(airData: AirQualityData, userProfile: UserProfilePlanInput): Promise<AIPlanOutput> {
     const res = await fetch(`${API_BASE}/ai/daily-plan`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -113,7 +122,7 @@ export const api = {
   async completeChallenge(challengeId: string, points?: number): Promise<{
     profile: UserProfile;
     alreadyCompleted: boolean;
-    badges: any[];
+    badges: BadgeProgress[];
   }> {
     const res = await fetch(`${API_BASE}/challenges/complete`, {
       method: 'POST',
@@ -125,7 +134,7 @@ export const api = {
     return json.data;
   },
 
-  async getChallengeProgress(): Promise<any> {
+  async getChallengeProgress(): Promise<ChallengeProgressData> {
     const res = await fetch(`${API_BASE}/challenges/progress`);
     if (!res.ok) throw new Error('Failed to fetch progress');
     const json = await res.json();

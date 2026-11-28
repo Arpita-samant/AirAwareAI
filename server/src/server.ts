@@ -24,6 +24,42 @@ app.use((_req: Request, res: Response, next: NextFunction) => {
   next();
 });
 
+// Lightweight in-memory rate limiter for abuse prevention (60 req / min per IP)
+const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const MAX_REQUESTS_PER_WINDOW = 60;
+
+const apiRateLimiter = (req: Request, res: Response, next: NextFunction) => {
+  const clientIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0].trim() || req.socket.remoteAddress || 'unknown';
+  const now = Date.now();
+  const record = rateLimitMap.get(clientIp);
+
+  if (!record || now > record.resetTime) {
+    rateLimitMap.set(clientIp, { count: 1, resetTime: now + RATE_LIMIT_WINDOW_MS });
+    return next();
+  }
+
+  if (record.count >= MAX_REQUESTS_PER_WINDOW) {
+    res.setHeader('Retry-After', Math.ceil((record.resetTime - now) / 1000).toString());
+    return res.status(429).json({
+      success: false,
+      error: 'Too Many Requests',
+      message: 'Rate limit exceeded. Please wait a minute before sending more requests.',
+    });
+  }
+
+  record.count += 1;
+  next();
+};
+
+// Periodically clean expired rate-limit records
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, record] of rateLimitMap.entries()) {
+    if (now > record.resetTime) rateLimitMap.delete(ip);
+  }
+}, 5 * 60 * 1000).unref();
+
 app.use(cors());
 app.use(express.json({ limit: '100kb' }));
 
@@ -44,7 +80,7 @@ app.get('/api/health', (_req: Request, res: Response) => {
 
 // Register API Routes
 app.use('/api/air-quality', airQualityRoutes);
-app.use('/api/ai', aiRoutes);
+app.use('/api/ai', apiRateLimiter, aiRoutes);
 app.use('/api/challenges', challengeRoutes);
 app.use('/api/cities', cityRoutes);
 app.use('/api/profile', profileRoutes);

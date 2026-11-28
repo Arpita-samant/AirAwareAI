@@ -14,6 +14,7 @@ import { AIPlannerPage } from './pages/AIPlannerPage';
 import { AIChatPage } from './pages/AIChatPage';
 import { DailyActionsPage } from './pages/DailyActionsPage';
 import { HealthGuidePage } from './pages/HealthGuidePage';
+import { LearningHubPage } from './pages/LearningHubPage';
 
 export function App() {
   return (
@@ -32,10 +33,9 @@ export function App() {
               <Route path="/assistant" element={<AIChatPage />} />
               <Route path="/actions" element={<DailyActionsPage />} />
               <Route path="/health" element={<HealthGuidePage />} />
+              <Route path="/learn" element={<LearningHubPage />} />
               {/* Redirect legacy /profile to home */}
               <Route path="/profile" element={<Navigate to="/" replace />} />
-              {/* Redirect legacy /learn to /air-quality */}
-              <Route path="/learn" element={<Navigate to="/air-quality" replace />} />
             </Routes>
           </main>
 

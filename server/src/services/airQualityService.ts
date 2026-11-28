@@ -1,5 +1,13 @@
 import axios from 'axios';
-import { AirQualityData, HourlyAQIData, PollutantValues, WeatherData } from '../types/index.js';
+import { 
+  AirQualityData, 
+  HourlyAQIData, 
+  OpenMeteoGeocodingItem, 
+  PollutantValues, 
+  WAQIApiResponseData, 
+  WeatherData, 
+  WeatherApiResponseData 
+} from '../types/index.js';
 import { calculateIndianAQI, getAQICategoryInfo, getWeatherDescription } from '../utils/aqiCalculator.js';
 import { getDemoCityData } from '../utils/demoData.js';
 
@@ -56,7 +64,7 @@ export class AirQualityService {
         return [];
       }
 
-      return response.data.results.map((item: any) => ({
+      return (response.data.results as OpenMeteoGeocodingItem[]).map((item) => ({
         id: item.id,
         name: item.name,
         latitude: item.latitude,
@@ -125,7 +133,7 @@ export class AirQualityService {
 
     try {
       // 1. Fetch WAQI ground station data if token available
-      let waqiData: any = null;
+      let waqiData: WAQIApiResponseData | null = null;
       if (waqiToken && !waqiToken.includes('optional')) {
         try {
           const waqiUrl = (lat !== undefined && lon !== undefined)
@@ -133,7 +141,7 @@ export class AirQualityService {
             : `https://api.waqi.info/feed/${encodeURIComponent(city)}/?token=${waqiToken}`;
           const waqiRes = await axios.get(waqiUrl, { timeout: 6000 });
           if (waqiRes.data?.status === 'ok') {
-            waqiData = waqiRes.data.data;
+            waqiData = waqiRes.data.data as WAQIApiResponseData;
           }
         } catch (e) {
           console.warn('WAQI API fetch note:', (e as Error).message);
@@ -141,7 +149,7 @@ export class AirQualityService {
       }
 
       // 2. Fetch WeatherAPI data if key available
-      let weatherApiData: any = null;
+      let weatherApiData: WeatherApiResponseData | null = null;
       if (weatherApiKey && !weatherApiKey.includes('optional')) {
         try {
           const query = (lat !== undefined && lon !== undefined) ? `${lat},${lon}` : city;
@@ -150,7 +158,7 @@ export class AirQualityService {
             timeout: 6000,
           });
           if (weatherRes.data?.current) {
-            weatherApiData = weatherRes.data;
+            weatherApiData = weatherRes.data as WeatherApiResponseData;
           }
         } catch (e) {
           console.warn('WeatherAPI fetch note:', (e as Error).message);

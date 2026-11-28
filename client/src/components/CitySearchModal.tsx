@@ -105,6 +105,7 @@ export const CitySearchModal: React.FC = () => {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search Indian or global city (e.g. Mumbai, Pune, Tokyo)..."
+              aria-label="Search city or location name"
               className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E4E5E9] focus:outline-hidden focus:ring-2 focus:ring-[#536C8A]/30 focus:border-[#536C8A] text-sm font-normal bg-white"
             />
             {isSearching && (

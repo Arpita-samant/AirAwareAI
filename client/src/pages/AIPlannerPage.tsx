@@ -163,8 +163,9 @@ export const AIPlannerPage: React.FC = () => {
         {/* Personal Context & Preferences */}
         <div className="pt-4 border-t border-[#E4E5E9] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label className="block text-xs font-medium text-[#17191C] mb-1">Age Bracket</label>
+            <label htmlFor="planner-age" className="block text-xs font-medium text-[#17191C] mb-1">Age Bracket</label>
             <select
+              id="planner-age"
               value={ageGroup}
               onChange={(e) => setAgeGroup(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-[#E4E5E9] text-xs font-normal bg-white focus:ring-2 focus:ring-[#536C8A]/30 focus:outline-hidden"
@@ -177,8 +178,9 @@ export const AIPlannerPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#17191C] mb-1">Commute Method</label>
+            <label htmlFor="planner-commute" className="block text-xs font-medium text-[#17191C] mb-1">Commute Method</label>
             <select
+              id="planner-commute"
               value={commuteType}
               onChange={(e) => setCommuteType(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-[#E4E5E9] text-xs font-normal bg-white focus:ring-2 focus:ring-[#536C8A]/30 focus:outline-hidden"
@@ -192,8 +194,9 @@ export const AIPlannerPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#17191C] mb-1">Outdoor Exposure (Hours)</label>
+            <label htmlFor="planner-hours" className="block text-xs font-medium text-[#17191C] mb-1">Outdoor Exposure (Hours)</label>
             <input
+              id="planner-hours"
               type="number"
               min={0}
               max={16}
@@ -204,8 +207,9 @@ export const AIPlannerPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#17191C] mb-1">Pollution Sensitivity</label>
+            <label htmlFor="planner-sensitivity" className="block text-xs font-medium text-[#17191C] mb-1">Pollution Sensitivity</label>
             <select
+              id="planner-sensitivity"
               value={sensitivity}
               onChange={(e) => setSensitivity(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-[#E4E5E9] text-xs font-normal bg-white focus:ring-2 focus:ring-[#536C8A]/30 focus:outline-hidden"

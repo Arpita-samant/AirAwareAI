@@ -13,6 +13,7 @@ export const Navbar: React.FC = () => {
     { label: 'Air Quality', path: '/air-quality' },
     { label: 'AI Planner', path: '/planner' },
     { label: 'Daily Actions', path: '/actions' },
+    { label: 'Learning Hub', path: '/learn' },
     { label: 'Health Guide', path: '/health' },
   ];
 

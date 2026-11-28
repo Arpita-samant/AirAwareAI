@@ -93,6 +93,32 @@ export interface UserProfile {
   badges: string[];
 }
 
+export interface BadgeProgress {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  unlocked: boolean;
+  progress: number;
+}
+
+export interface ChallengeProgressData {
+  points: number;
+  streak: number;
+  completedChallenges: string[];
+  badges: string[];
+  badgeProgress: BadgeProgress[];
+}
+
+export interface UserProfilePlanInput {
+  activities?: string[];
+  ageGroup?: string;
+  commuteType?: string;
+  outdoorHours?: number;
+  sensitivity?: string;
+  notes?: string;
+}
+
 export interface AIPlanOutput {
   summary: string;
   overallRecommendation: string;

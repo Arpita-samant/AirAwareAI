@@ -10,7 +10,7 @@ interface Breakpoint {
   highI: number;
 }
 
-const PM25_BREAKPOINTS: Breakpoint[] = [
+export const PM25_BREAKPOINTS: Breakpoint[] = [
   { lowC: 0, highC: 30, lowI: 0, highI: 50 },
   { lowC: 31, highC: 60, lowI: 51, highI: 100 },
   { lowC: 61, highC: 90, lowI: 101, highI: 200 },
@@ -28,7 +28,7 @@ const PM10_BREAKPOINTS: Breakpoint[] = [
   { lowC: 430, highC: 600, lowI: 401, highI: 500 },
 ];
 
-function calculateSubIndex(conc: number, breakpoints: Breakpoint[]): number {
+export function calculateSubIndex(conc: number, breakpoints: Breakpoint[]): number {
   if (conc <= 0) return 0;
   for (const bp of breakpoints) {
     if (conc >= bp.lowC && conc <= bp.highC) {

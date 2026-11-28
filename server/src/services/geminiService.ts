@@ -1,5 +1,5 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { AIPlanOutput, AirQualityData } from '../types/index.js';
+import { AIPlanOutput, AirQualityData, UserProfilePlanInput } from '../types/index.js';
 
 export interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
@@ -226,7 +226,7 @@ Behavior Rules:
     }
   }
 
-  private getRuleBasedPlan(airData: AirQualityData, profile: any): AIPlanOutput {
+  private getRuleBasedPlan(airData: AirQualityData, profile: UserProfilePlanInput): AIPlanOutput {
     const { aqi, category, city } = airData;
     const isHigh = aqi > 150;
     const isSevere = aqi > 300;
